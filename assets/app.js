@@ -8,6 +8,7 @@ const apiBaseKey = 'devops-monitor-api-base';
 const apiBaseManualKey = 'devops-monitor-api-base-manual';
 const tokenKey = 'devops-monitor-token';
 let refreshTimer = null;
+let refreshInFlight = false;
 
 function normalizeBase(value) {
   return (value || '').trim().replace(/\/+$/, '');
@@ -557,6 +558,8 @@ function render(data) {
 }
 
 async function load() {
+  if (refreshInFlight) return;
+  refreshInFlight = true;
   try {
     const response = await apiFetch('/monitor/api/metrics');
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -566,6 +569,8 @@ async function load() {
       showLogin(`无法连接后端：${error.message}`);
       setText('updated', '连接失败');
     }
+  } finally {
+    refreshInFlight = false;
   }
 }
 
@@ -584,6 +589,7 @@ function saveSettings() {
 }
 
 async function loadRuntimeConfig() {
+  if (window.MONITOR_CONFIG) return;
   try {
     const response = await fetch(`config.json?ts=${Date.now()}`, { cache: 'no-store' });
     if (!response.ok) return;
@@ -595,11 +601,21 @@ async function loadRuntimeConfig() {
 }
 
 async function init() {
-  await loadRuntimeConfig();
+  if (!window.MONITOR_CONFIG) await loadRuntimeConfig();
   const hashView = (location.hash || '').replace('#', '');
   setView(['ops', 'budget', 'tokens', 'kanban'].includes(hashView) ? hashView : 'ops');
   await load();
-  refreshTimer = setInterval(load, 5000);
+  startRefresh();
+}
+
+function startRefresh() {
+  if (!refreshTimer) refreshTimer = setInterval(load, 5000);
+}
+
+function stopRefresh() {
+  if (!refreshTimer) return;
+  clearInterval(refreshTimer);
+  refreshTimer = null;
 }
 
 document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
@@ -607,4 +623,12 @@ document.getElementById('loginForm').addEventListener('submit', login);
 document.getElementById('logoutButton').addEventListener('click', logout);
 document.getElementById('settingsButton').addEventListener('click', openSettings);
 document.getElementById('saveSettings').addEventListener('click', saveSettings);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopRefresh();
+    return;
+  }
+  startRefresh();
+  load();
+});
 init();
