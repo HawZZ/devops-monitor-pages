@@ -50,12 +50,13 @@ header {
   margin: 0 auto;
   padding: 14px 24px;
   display: grid;
-  grid-template-columns: minmax(240px, 1fr) auto minmax(260px, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 18px;
 }
 
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand > div:last-child { min-width: 0; }
 
 .mark {
   width: 38px;
@@ -82,30 +83,6 @@ h2 { font-size: 15px; line-height: 1.2; margin: 0; letter-spacing: 0; }
   text-overflow: ellipsis;
   max-width: min(520px, 46vw);
 }
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, .82);
-  border-radius: 8px;
-  box-shadow: var(--shadow-soft);
-}
-
-.nav button {
-  margin: 0;
-  border: 0;
-  background: transparent;
-  height: 32px;
-  border-radius: 6px;
-  padding: 0 13px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.nav button.active { background: var(--ink); color: #fff; box-shadow: 0 5px 12px rgba(15, 23, 42, .16); }
 
 .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 
@@ -147,7 +124,7 @@ main { max-width: 1480px; width: 100%; margin: 0 auto; padding: 24px; }
 .view.active { display: block; }
 
 .grid { display: grid; gap: 16px; }
-.kpis, .budget-kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .two { grid-template-columns: minmax(0, 1.12fr) minmax(360px, .88fr); margin-top: 16px; }
 .three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
 
@@ -160,14 +137,14 @@ main { max-width: 1480px; width: 100%; margin: 0 auto; padding: 24px; }
   box-shadow: var(--shadow-soft);
 }
 
-.kpis > .card, .budget-kpis > .card {
+.kpis > .card {
   min-height: 128px;
   display: grid;
   align-content: space-between;
   border-color: #dce3ee;
 }
 
-.kpis > .card:first-child, .budget-kpis > .card:first-child {
+.kpis > .card:first-child {
   border-top: 3px solid var(--blue);
 }
 
@@ -272,13 +249,6 @@ tr:last-child td { border-bottom: 0; }
 .empty { color: var(--muted); font-size: 13px; padding: 14px; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface-2); }
 .mini { color: var(--muted); font-size: 12px; line-height: 1.45; }
 
-.facts { display: grid; gap: 0; border: 1px solid var(--line-soft); border-radius: 8px; overflow: hidden; }
-.fact-row { display: grid; grid-template-columns: 140px 1fr; gap: 12px; padding: 11px 12px; border-bottom: 1px solid var(--line-soft); background: #fff; }
-.fact-row:nth-child(even) { background: #fbfdff; }
-.fact-row:last-child { border-bottom: 0; }
-.fact-name { color: var(--muted); font-size: 12px; font-weight: 750; }
-.fact-value { font-size: 13px; font-weight: 750; overflow-wrap: anywhere; }
-
 dialog { border: 0; border-radius: 8px; padding: 0; width: min(460px, calc(100vw - 32px)); box-shadow: var(--shadow); }
 dialog::backdrop { background: rgba(15, 23, 42, .38); backdrop-filter: blur(2px); }
 .settings-card { padding: 22px; }
@@ -286,7 +256,6 @@ dialog::backdrop { background: rgba(15, 23, 42, .38); backdrop-filter: blur(2px)
 
 @media (max-width: 1180px) {
   .topbar { grid-template-columns: 1fr; align-items: stretch; }
-  .nav { justify-self: start; }
   .actions { justify-content: flex-start; }
   .sub { max-width: 100%; }
   .two, .three { grid-template-columns: 1fr; }
@@ -295,23 +264,20 @@ dialog::backdrop { background: rgba(15, 23, 42, .38); backdrop-filter: blur(2px)
 @media (max-width: 680px) {
   .topbar { padding: 12px 14px; gap: 12px; }
   .brand { align-items: flex-start; }
-  .nav { width: 100%; overflow-x: auto; }
-  .nav button { flex: 1 0 auto; }
   .actions { width: 100%; display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
   .pill { min-width: 0; overflow: hidden; }
   .pill span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   main { padding: 14px; }
-  .kpis, .budget-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .kpis > .card, .budget-kpis > .card { min-height: 122px; padding: 14px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .kpis > .card { min-height: 122px; padding: 14px; }
   .metric-value { font-size: 23px; }
   .row { grid-template-columns: 1fr; gap: 7px; }
   .row-value { text-align: left; white-space: normal; }
-  .fact-row { grid-template-columns: 1fr; gap: 4px; }
   table { min-width: 620px; }
 }
 
 @media (max-width: 420px) {
-  .kpis, .budget-kpis { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: 1fr; }
   .actions { grid-template-columns: 1fr 1fr; }
   .pill { grid-column: 1 / -1; }
 }

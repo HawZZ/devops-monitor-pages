@@ -146,16 +146,6 @@ function showApp() {
   document.getElementById('appPanel').classList.remove('hidden');
 }
 
-function setView(view) {
-  const active = ['ops', 'budget', 'tokens', 'kanban'].includes(view) ? view : 'ops';
-  document.getElementById('viewOps').classList.toggle('active', active === 'ops');
-  document.getElementById('viewBudget').classList.toggle('active', active === 'budget');
-  document.getElementById('viewTokens').classList.toggle('active', active === 'tokens');
-  document.getElementById('viewKanban').classList.toggle('active', active === 'kanban');
-  document.querySelectorAll('[data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === active));
-  if (location.hash !== `#${active}`) history.replaceState(null, '', `${location.pathname}${location.search}#${active}`);
-}
-
 async function apiFetch(path, options = {}) {
   const response = await fetchApi(path, options);
   if (response.status === 401) {
@@ -552,9 +542,6 @@ function render(data) {
     `<tr><td>${esc(c.remote)}</td><td><span class="badge warn">${esc(c.status)}</span></td><td>${esc(c.local)} · ${esc(c.reasons.join('、'))}</td></tr>`
   );
   document.getElementById('connections').innerHTML = renderTable(['项目/地址', '状态', '进程/原因'], [...summaryRows, ...listenerRows, ...riskyRows]);
-  renderBudget(data.budget, data.network.monthly);
-  renderTokenBilling(data.token_billing);
-  renderKanban(data.kanban || {});
 }
 
 async function load() {
@@ -602,8 +589,6 @@ async function loadRuntimeConfig() {
 
 async function init() {
   if (!window.MONITOR_CONFIG) await loadRuntimeConfig();
-  const hashView = (location.hash || '').replace('#', '');
-  setView(['ops', 'budget', 'tokens', 'kanban'].includes(hashView) ? hashView : 'ops');
   await load();
   startRefresh();
 }
@@ -618,7 +603,6 @@ function stopRefresh() {
   refreshTimer = null;
 }
 
-document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
 document.getElementById('loginForm').addEventListener('submit', login);
 document.getElementById('logoutButton').addEventListener('click', logout);
 document.getElementById('settingsButton').addEventListener('click', openSettings);
